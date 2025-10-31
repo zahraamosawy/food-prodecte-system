@@ -1,0 +1,90 @@
+-- Create user table
+CREATE TABLE IF NOT EXISTS "user" (
+  id SERIAL PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  phone VARCHAR(20) UNIQUE NOT NULL,
+  password VARCHAR(255),
+  otp VARCHAR(6),
+  otpCreatedAt TIMESTAMP,
+  createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updatedAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Create vendor table
+CREATE TABLE IF NOT EXISTS "vendor" (
+  id SERIAL PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  phone VARCHAR(20) UNIQUE NOT NULL,
+  email VARCHAR(100),
+  address TEXT,
+  createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updatedAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Create product table
+CREATE TABLE IF NOT EXISTS "product" (
+  id SERIAL PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  description TEXT,
+  price DECIMAL(10, 2) NOT NULL,
+  vendorId INTEGER REFERENCES "vendor"(id),
+  createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updatedAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Create address table
+CREATE TABLE IF NOT EXISTS "address" (
+  id SERIAL PRIMARY KEY,
+  userId INTEGER REFERENCES "user"(id),
+  street VARCHAR(255) NOT NULL,
+  city VARCHAR(100) NOT NULL,
+  state VARCHAR(100),
+  postalCode VARCHAR(20),
+  country VARCHAR(100),
+  isDefault BOOLEAN DEFAULT false,
+  createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updatedAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Create order table
+CREATE TABLE IF NOT EXISTS "order" (
+  id SERIAL PRIMARY KEY,
+  userId INTEGER REFERENCES "user"(id),
+  totalAmount DECIMAL(10, 2) NOT NULL,
+  status VARCHAR(20) DEFAULT 'pending',
+  createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updatedAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Create order_item table
+CREATE TABLE IF NOT EXISTS "order_item" (
+  id SERIAL PRIMARY KEY,
+  orderId INTEGER REFERENCES "order"(id),
+  productId INTEGER REFERENCES "product"(id),
+  quantity INTEGER NOT NULL,
+  price DECIMAL(10, 2) NOT NULL,
+  createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Create voucher table
+CREATE TABLE IF NOT EXISTS "voucher" (
+  id SERIAL PRIMARY KEY,
+  code VARCHAR(20) UNIQUE NOT NULL,
+  discountPercentage DECIMAL(5, 2) NOT NULL,
+  maxDiscountAmount DECIMAL(10, 2),
+  minOrderAmount DECIMAL(10, 2),
+  expiryDate TIMESTAMP,
+  isActive BOOLEAN DEFAULT true,
+  createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updatedAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Create user_voucher table
+CREATE TABLE IF NOT EXISTS "user_voucher" (
+  id SERIAL PRIMARY KEY,
+  userId INTEGER REFERENCES "user"(id),
+  voucherId INTEGER REFERENCES "voucher"(id),
+  isUsed BOOLEAN DEFAULT false,
+  usedAt TIMESTAMP,
+  createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
